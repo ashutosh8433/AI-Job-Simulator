@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Simulator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4a6fa5;
+      --secondary: #166088;
+      --accent: #4fc3f7;
+      --dark-bg: #111;
+      --dark-text: #eee;
+      --light-bg: #f8f9fa;
+      --light-text: #212529;
+      --card-bg-dark: #222;
+      --card-bg-light: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--dark-bg);
+      color: var(--dark-text);
+      line-height: 1.6;
+      padding: 2rem;
+      transition: all 0.4s ease;
+      min-height: 100vh;
+    }
+
+    body.light {
+      background-color: var(--light-bg);
+      color: var(--light-text);
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 2rem;
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.light .container {
+      background-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      font-size: 2.5rem;
+      position: relative;
+      display: inline-block;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    button,
+    input,
+    textarea {
+      padding: 0.75rem 1.25rem;
+      margin: 0.5rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    button {
+      cursor: pointer;
+      background-color: var(--primary);
+      color: white;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    button:hover {
+      background-color: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    body.light button {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    input {
+      width: 100%;
+      max-width: 400px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--dark-text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    body.light input {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: var(--light-text);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.3);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--dark-text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    body.light textarea {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: var(--light-text);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    #toggleMode {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--primary);
+    }
+
+    #bioForm {
+      padding: 2rem 0;
+    }
+
+    #bioForm p {
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    #interviewSection {
+      margin-top: 2rem;
+    }
+
+    #question {
+      background-color: var(--card-bg-dark);
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin: 1.5rem 0;
+      font-size: 1.2rem;
+      text-align: left;
+      position: relative;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    body.light #question {
+      background-color: var(--card-bg-light);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    #question::before {
+      content: '"';
+      font-size: 4rem;
+      position: absolute;
+      top: -20px;
+      left: 10px;
+      color: rgba(79, 195, 247, 0.2);
+      font-family: serif;
+    }
+
+    #answerBox {
+      margin: 2rem 0;
+      text-align: left;
+    }
+
+    #answer {
+      background-color: var(--card-bg-dark);
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+      min-height: 100px;
+      text-align: left;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    body.light #answer {
+      background-color: var(--card-bg-light);
+    }
+
+    #feedback {
+      background-color: var(--card-bg-dark);
+      padding: 2rem;
+      border-radius: 10px;
+      margin: 2rem 0;
+      text-align: left;
+      white-space: pre-wrap;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    body.light #feedback {
+      background-color: var(--card-bg-light);
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      margin: 1.5rem 0;
+      overflow: hidden;
+    }
+
+    body.light .progress-container {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .pulse {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(79, 195, 247, 0.7);
+      }
+      70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 10px rgba(79, 195, 247, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(79, 195, 247, 0);
+      }
+    }
+
+    .typing-animation {
+      display: inline-block;
+    }
+
+    .typing-animation::after {
+      content: '|';
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .status-message {
+      margin: 1rem 0;
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1><i class="fas fa-robot"></i> AI Interview Simulator</h1>
+    <button id="toggleMode" title="Toggle Dark/Light Mode">
+      <i class="fas fa-moon"></i>
+    </button>
+
+    <div id="bioForm">
+      <p>Enter your details to generate personalized interview questions:</p>
+      <div class="progress-container hidden" id="formProgress">
+        <div class="progress-bar" style="width: 0%"></div>
+      </div>
+      <input id="name" placeholder="Your Name" required /><br />
+      <input id="role" placeholder="Job Role (e.g., Frontend Developer)" required /><br />
+      <input id="experience" placeholder="Experience Level (e.g., 2 years)" required /><br />
+      <button onclick="startInterview()">
+        <i class="fas fa-play"></i> Start Interview
+      </button>
+    </div>
+
+    <div id="interviewSection" class="hidden">
+      <div class="progress-container">
+        <div class="progress-bar" id="interviewProgress"></div>
+      </div>
+      <p class="status-message">Question <span id="currentQ">1</span> of <span id="totalQ">2</span></p>
+      
+      <div id="question"></div>
+      <button id="recordBtn" onclick="recordAnswer()" class="pulse">
+        <i class="fas fa-microphone"></i> Record Answer
+      </button>
+      <div id="answerBox">
+        <h3><i class="fas fa-user"></i> Your Answer:</h3>
+        <div id="answer"></div>
+      </div>
+    </div>
+
+    <div id="feedback" class="hidden"></div>
+    <button id="copyFeedbackBtn" class="hidden" onclick="copyFeedback()">
+      <i class="fas fa-copy"></i> Copy Feedback
+    </button>
+    <button id="newInterviewBtn" class="hidden" onclick="newInterview()">
+      <i class="fas fa-redo"></i> Start New Interview
+    </button>
+  </div>
+
+  <script>
+    // const API_KEY = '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';
+    const API_KEY = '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';
+    const MODEL = 'openai/gpt-3.5-turbo';
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxvqXGxfrLdGxvVlKlJ0mvR51ZYEhrIxUQMf_e-vaacNO89JU11qa-Jk6B7iLEXjiO0/exec';
+    let currentQuestion = 0, totalQuestions = 5;
+    let questions = [], answers = [], userBio = {};
+    let recognition;
+
+    document.getElementById('toggleMode').onclick = () => {
+      document.body.classList.toggle('light');
+      const icon = document.querySelector('#toggleMode i');
+      if (document.body.classList.contains('light')) {
+        icon.classList.replace('fa-moon', 'fa-sun');
+      } else {
+        icon.classList.replace('fa-sun', 'fa-moon');
+      }
+    };
+
+    async function callOpenRouterAPI(promptText) {
+      const statusMessage = document.createElement('div');
+      statusMessage.className = 'status-message';
+      statusMessage.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating question...';
+      document.getElementById('question').innerHTML = '';
+      document.getElementById('question').appendChild(statusMessage);
+      
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [{ role: "user", content: promptText }]
+          })
+        });
+
+        const data = await res.json();
+        return data?.choices?.[0]?.message?.content || "Failed to get response.";
+      } catch (error) {
+        console.error("API Error:", error);
+        return "Sorry, there was an error generating the question. Please try again.";
+      }
+    }
+
+    async function startInterview() {
+      userBio = {
+        name: document.getElementById('name').value,
+        role: document.getElementById('role').value,
+        experience: document.getElementById('experience').value
+      };
+
+      if (!userBio.name || !userBio.role || !userBio.experience) {
+        alert("Please fill all fields.");
+        return;
+      }
+
+      // Animate form submission
+      document.getElementById('formProgress').classList.remove('hidden');
+      const progressBar = document.querySelector('#formProgress .progress-bar');
+      for (let i = 0; i <= 100; i++) {
+        setTimeout(() => {
+          progressBar.style.width = `${i}%`;
+          if (i === 100) {
+            document.getElementById('bioForm').classList.add('hidden');
+            document.getElementById('interviewSection').classList.remove('hidden');
+            updateProgress();
+          }
+        }, i * 20);
+      }
+
+      await askNextQuestion();
+    }
+
+    async function askNextQuestion() {
+      if (currentQuestion >= totalQuestions) return getFeedback();
+
+      document.getElementById('currentQ').textContent = currentQuestion + 1;
+      document.getElementById('totalQ').textContent = totalQuestions;
+      
+      const prompt = `Ask job interview question #${currentQuestion + 1} for a ${userBio.role} with ${userBio.experience} experience. Make it challenging but appropriate for their level.`;
+      const question = await callOpenRouterAPI(prompt);
+      
+      questions.push(question);
+      document.getElementById('question').innerHTML = question;
+      document.getElementById('answer').innerText = '';
+      
+      // Enable record button
+      document.getElementById('recordBtn').disabled = false;
+      document.getElementById('recordBtn').classList.add('pulse');
+    }
+
+    function recordAnswer() {
+      const recordBtn = document.getElementById('recordBtn');
+      recordBtn.innerHTML = '<i class="fas fa-microphone-slash"></i> Listening...';
+      recordBtn.classList.remove('pulse');
+      recordBtn.style.backgroundColor = 'var(--secondary)';
+      
+      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.start();
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("answer").innerText = transcript;
+        answers.push(transcript);
+        saveToSheets(questions[currentQuestion], transcript);
+        
+        // Show saving indicator
+        const savingIndicator = document.createElement('div');
+        savingIndicator.className = 'status-message';
+        savingIndicator.innerHTML = '<i class="fas fa-save"></i> Saving your answer...';
+        document.getElementById('answerBox').appendChild(savingIndicator);
+        
+        setTimeout(() => {
+          savingIndicator.remove();
+          currentQuestion++;
+          updateProgress();
+          recordBtn.innerHTML = '<i class="fas fa-microphone"></i> Record Answer';
+          recordBtn.style.backgroundColor = 'var(--primary)';
+          setTimeout(askNextQuestion, 1000);
+        }, 1500);
+      };
+
+      recognition.onerror = (event) => {
+        alert("Speech recognition error: " + event.error);
+        recordBtn.innerHTML = '<i class="fas fa-microphone"></i> Record Answer';
+        recordBtn.classList.add('pulse');
+        recordBtn.style.backgroundColor = 'var(--primary)';
+      };
+    }
+
+    function updateProgress() {
+      const progress = (currentQuestion / totalQuestions) * 100;
+      document.getElementById('interviewProgress').style.width = `${progress}%`;
+    }
+
+    async function getFeedback() {
+      document.getElementById('interviewSection').classList.add('hidden');
+      
+      const loadingFeedback = document.createElement('div');
+      loadingFeedback.className = 'status-message';
+      loadingFeedback.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing your interview...';
+      document.getElementById('feedback').innerHTML = '';
+      document.getElementById('feedback').appendChild(loadingFeedback);
+      document.getElementById('feedback').classList.remove('hidden');
+      
+      const qaText = questions.map((q, i) => `Q${i + 1}: ${q}\nA${i + 1}: ${answers[i]}`).join("\n");
+      const prompt = `You are an expert interview evaluator. Based on the following interview questions and answers for a ${userBio.role} with ${userBio.experience} experience, provide a detailed feedback report.\n\nInclude:\n- Strengths\n- Weaknesses\n- Suggestions for improvement\n- Overall Score out of 10 with justification\n\nFormat the response with clear headings and bullet points where appropriate.\n\nHere is the Q&A:\n${qaText}`;
+
+      const feedback = await callOpenRouterAPI(prompt);
+      document.getElementById('feedback').innerHTML = feedback;
+      document.getElementById('copyFeedbackBtn').classList.remove('hidden');
+      document.getElementById('newInterviewBtn').classList.remove('hidden');
+    }
+
+    async function saveToSheets(question, answer) {
+      const row = {
+        timestamp: new Date().toISOString(),
+        name: userBio.name,
+        role: userBio.role,
+        experience: userBio.experience,
+        question,
+        answer
+      };
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(row)
+        });
+      } catch (error) {
+        console.error("Error saving to Google Sheets:", error);
+      }
+    }
+
+    function copyFeedback() {
+      const feedback = document.getElementById("feedback").innerText;
+      navigator.clipboard.writeText(feedback).then(() => {
+        const copyBtn = document.getElementById('copyFeedbackBtn');
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        setTimeout(() => {
+          copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy Feedback';
+        }, 2000);
+      });
+    }
+
+    function newInterview() {
+      // Reset all variables
+      currentQuestion = 0;
+      questions = [];
+      answers = [];
+      userBio = {};
+      
+      // Reset UI
+      document.getElementById('bioForm').classList.remove('hidden');
+      document.getElementById('interviewSection').classList.add('hidden');
+      document.getElementById('feedback').classList.add('hidden');
+      document.getElementById('copyFeedbackBtn').classList.add('hidden');
+      document.getElementById('newInterviewBtn').classList.add('hidden');
+      
+      // Reset form
+      document.getElementById('name').value = '';
+      document.getElementById('role').value = '';
+      document.getElementById('experience').value = '';
+      
+      // Reset progress bars
+      document.querySelector('#formProgress .progress-bar').style.width = '0%';
+      document.getElementById('interviewProgress').style.width = '0%';
+    }
+  </script>
+</body>
+
+</html>
